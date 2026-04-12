@@ -1,0 +1,13 @@
+{
+  "stopwords": [
+    "yo", "me", "mi", "mis", "conmigo", "nosotros", "nuestro", "nuestros", "vosotros", "vuestro", "vuestros",
+    "él", "ella", "usted", "nosotras", "nosotros", "ellas", "ellos", "su", "sus", "sí", "nos", "les", "te", "ti",
+    "mío", "mía", "tuyo", "tuya", "suyo", "suya", "nuestro", "nuestra", "vuestro", "vuestra", "el", "la", "los", "las",
+    "un", "una", "unos", "unas", "y", "o", "pero", "porque", "como", "cuando", "donde", "quien", "cuál", "cual",
+    "por", "para", "con", "sin", "entre", "sobre", "este", "esta", "estos", "estas", "ese", "esa", "esos", "esas",
+    "yo", "tú", "él", "ella", "nosotros", "vosotros", "nosotras", "ellos", "ellas", "ustedes", "ahora", "después", "antes",
+    "siempre", "jamás", "nunca", "alrededor", "aquí", "allí", "aquel", "aquella", "aquellos", "aquellas", "al", "del",
+    "te", "me", "se", "la", "le", "lo", "los", "las", "por", "cual", "si", "cuando", "de", "en", "a", "cada", "desde", "que" 
+  ]
+}
+

@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en" class="h-100">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="SS">
+    <meta name="generator" content="SS1.0">
+    <title>ModNLP LIVE</title>
+
+
+    <link rel="stylesheet" href="css/jquery-ui.css">
+    <script src="js/jquery.min.js"></script>
+    <script src="js/jquery-ui.min.js"></script>
+    <script src="js/d3.v3.min.js"></script>
+    <script src="js/d3-selection-multi.v1.min.js"></script>
+    <script src="js/interact.min.js"></script>
+    <!--            <link href="css/jsdoc-default.min.css" rel="stylesheet">-->
+    <link href="css/bootstrap.min.css" rel="stylesheet"  crossorigin="anonymous">
+    <!--<script src="js/bootstrap.min.js"></script>-->
+    <script src="js/bootstrap.bundle.min.js" ></script>
+    <link href="css/sortable.min.css" rel="stylesheet" />
+    <!--            <script src="js/sortable.min.js"></script>-->
+    <link rel="stylesheet" type="text/css" href="css/w2ui.min.css">
+    <link rel="stylesheet" type="text/css" href="css/webcli-top.css">
+    <!-- Favicons -->
+    <meta name="theme-color" content="#7952b3">
+    <style>
+      /* ComFre Visualization Styles */
+      #comfre-container .axis path,
+      #comfre-container .axis line {
+        fill: none;
+        stroke: #000;
+        shape-rendering: crispEdges;
+      }
+      #comfre-container .dot {
+        stroke: #000;
+      }
+      #comfre-container {
+        font: 10px sans-serif;
+      }
+    </style>
+    <!-- Custom styles for this template -->
+  </head>
+
+  <header>
+    <!-- Fixed navbar -->
+
+    <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+      <div class="container-fluid flex-row">
+        <a class="navbar-brand" id="corpLabel" onclick="location.reload()" >SHE Corpus</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse flex-row" id="navbarCollapse">
+          <!--        <ul class="navbar-nav me-auto mb-2 mb-md-0">-->
+            <!--          <li class="nav-item">-->
+              <!--            <a class="nav-link active" aria-current="page" href="/search">Search</a>-->
+              <!--          </li>-->
+            <!--          <li class="nav-item">-->
+              <!--            <a class="nav-link" href="/mosaic">Mosaic</a>-->
+              <!--          </li>-->
+            <!--          &lt;!&ndash; <li class="nav-item">-->
+              <!--            <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>-->
+              <!--          </li> &ndash;&gt;-->
+            <!--        </ul>-->
+          <button class="btn btn-secondary me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
+            Menu
+          </button>
+          <div class="dropdown">-->
+            <button class="btn btn-secondary dropdown-toggle  me-3 btn-s" type="button" id="subcorporaDropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+              Select a Subcorpus
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="subcorporaDropdown" id="subcorporaDropdownUL">
+              <li><button class="dropdown-item" type="button" onclick="loadSubcorpus()">Load a subcorpus</button></li>
+            </ul>
+          </div>
+          <div class="d-flex justify-content-end col">
+            <form class="d-flex justify-content-end" id="searchform">
+              <input class="form-control me-2 " id="keyword" type="text" placeholder="Search" value="keyword" aria-label="Text">
+              <button class="btn btn-secondary  me-2" type="button" onclick="submitKeyword('keyword')">Search</button>
+
+              <!--          <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">-->
+                <!--    Options-->
+                <!--  </button>-->
+            </form>
+          </div>
+
+          <div class="d-flex justify-content-end col">
+            <a class="navbar-brand" href="https://sourceforge.net/projects/modnlp/" >ModNLP</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+
+
+  <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasExample" aria-labelledby="offcanvasExampleLabel">
+    <div class="offcanvas-header">
+      <h4 class="offcanvas-title" id="offcanvasExampleLabel">ModNLP Options</h4>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="border rounded my-2 p-2">
+        <h5>Selection Tools</h5>
+        <!--                <div class="form-check form-switch" style="margin-left: 10px;">-->
+          <select class="form-select" id = "corpusSelect" onchange="corpChanged()">
+            <option value="/gok-en-server">Gok English</option>
+            <option selected value="/omc-server">SHE Corpus</option>
+          </select>
+          <!--                </div>-->
+        <div class="border rounded my-2 p-2">
+          <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="activateSubcorpus()">
+            Subcorpus Selection/Save
+          </button>
+
+        </div>
+        <div class="border rounded my-2 p-2">
+          <h6>Select a Subcorpora</h6>
+          <div class=" my-1 p-1">
+            <button type="button" class="btn btn-secondary" id="loadSubcorpus" onclick="loadSubcorpus()">Load Named Subcorpora</button>
+          </div>
+          <div class=" my-1 p-1">
+            <!--                         <div class="dropdown">-->
+              <!--                                <button class="btn btn-secondary dropdown-toggle  p-2 btn-xs" type="button" id="subcorporaDropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">-->
+                <!--                                    Select Named Subcorpora-->
+                <!--                                </button>-->
+              <!--                                <ul class="dropdown-menu" aria-labelledby="subcorporaDropdown" id="subcorporaDropdownUL">-->
+                <!--                                    <li><button class="dropdown-item" type="button" onclick="">None</button></li>-->
+                <!--                                </ul>-->
+              <!--                         </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="border rounded my-2 p-2">
+        <h5>Analysis Tools</h5>
+        <button  type="button" class="btn btn-secondary" data-bs-toggle="modal" onclick="getFreqkList()" data-bs-target="#flistModal">
+          Frequency List
+        </button>
+        <button  id ="corpusStatsbtn" type="button" class="btn btn-secondary" data-bs-toggle="modal" onclick="corpusStatsModel()" data-bs-target="#corpusStatsModel">
+          Corpus Stats
+        </button>
+      </div>
+      <div class="border rounded my-2 p-2">
+        <h5>Save/Load Concordance</h5>
+        <button  type="button" class="btn btn-secondary"  onclick="dlConcordance()" >
+          Download Concordance
+        </button>
+        <div class="mt-2">
+          <button  type="button" class="btn btn-secondary "  onclick="loadConcordance()">
+            Load Concordance
+          </button>
+        </div>
+      </div>
+      <div class="border rounded my-2 p-2">
+        <h5>Corpus Settings</h5>
+        <input class="form-check-input" type="checkbox" id="checkCase">
+        <label class="form-check-label" for="checkCase">Case/diacritic sensitive</label>
+        <br>
+        <br>
+        <select class="form-select" id = "markdownSelect">
+          <option value="yes">Images</option>
+          <option selected value="no">No Images</option>
+        </select>
+        <br>
+        <label class="form-number-label" for="IMGDistance">Concordance img distance (characters)</label>
+        <input class="form-number-input" type="number" value="800" id="IMGDistance">
+        <br>
+        <label class="form-number-label" for="IMGDistance">Concordance Context Length (characters)</label>
+        <input class="form-number-input" type="number" value="150" id="ContextSize">
+
+        <!--                <br>-->
+        <!--                <input class="form-check-input" type="checkbox" id="checkIgnorePunctuation">-->
+        <!--                <label class="form-check-label" for="checkIgnorePunctuation">Ignore punctuation for keyword sort</label>-->
+      </div>
+
+      <!-- <h5 class="offcanvas-title" id="offcanvasExampleLabelsub">Components</h5>-->
+    </div>
+  </div>
+
+
+
+  <!-- Modal corpus selection -->
+  <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Corpus Selection</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="card card-body col">
+            <!-- <img src="https://genealogies.mvm.ed.ac.uk/omc/headers/omc000001-figure-1-1.png"> -->
+            <form>
+              <fieldset class="row gy-2 gx-3 align-items-center" id="subcorpusForm" enabled>
+
+              </fieldset>
+            </form>
+
+          </div>
+        </div>
+        <div class="modal-footer">
+          <input class="form-text-input" type="text" id="NamedSubcorpus">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal"  onclick="saveSubcorpus()">Save Named Subcorpus to File</button>
+
+
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal"  onclick="">Select Subcorpus</button>
+          <button type="button" class="btn btn-secondary"  onclick="clearSubcorpus()">Clear</button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal FF -->
+  <div class="modal fade" id="flistModal" tabindex="-1" aria-labelledby="flistModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="flistModalLabel">Frequency List</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="closeflist()" aria-label="Close"></button>
+        </div>
+        <div class="modal-body  overflow-scroll">
+          <div id ="FLNUM" class="card-body col " style="height: 50px;"></div>
+          <div id ="flistdiv" class="card card-body col " style="height: 600px;">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"  onclick="closeflist()" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Extract -->
+  <div class="modal fade" id="exampleModal1" tabindex="-1" aria-labelledby="exampleModalLabel1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="mt-5">Extract Controls</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+        </div>
+        <div class="modal-body card card-body col">
+
+          <div class="border rounded">
+            <div class="form-outline" style="width: 22rem;">
+              <label class="form-label m-1" for="extractnumber">Extract Size (number of characters)</label>
+              <div class="input-group m-1">
+                <input value="1200" type="number" max="1200"  step="50" id="extractnumber" class="form-control" />
+                <button type="button" class="btn btn-primary mr-1" id="updateExtract" onclick="updateExtract()">Update</button>
+              </div>
+            </div>
+          </div>
+
+          <div  class="border rounded">
+            <p id="extractDiv" class="text-center">Extract will display here. Please select a line in the concordance view.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- corpusStats -->
+  <div class="modal fade" id="corpusStatsModel" tabindex="-1" aria-labelledby="corpusStatsModelLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="mt-5" id ="corpOverview">Corpus Overview</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+        </div>
+
+        <div class="modal-body">
+          <div class="card card-body col">
+            <div class="col fade show" id="corpStats" role="tabpanel" aria-labelledby="home-tab">
+              <div class="form-check form-switch" style="margin-left: 10px;">
+                <div class="row flex-row">
+                  <div class="col col-auto me-3 pe-3">
+                    <label class="form-check-label" for="switchLog"> Linear‎ ‎  </label>
+                  </div>
+                  <div class="col col-auto">
+                    <input class="form-check-input" type="checkbox" id="switchLog" onclick="corpusStatsModel()">
+                    <label class="form-check-label" for="switchLog">Log Scale</label>
+                  </div>
+                </div>
+
+                <div class="row flex-row">
+                  <div class="col col-auto me-3 pe-3">
+                    <label class="form-check-label" for="checkCase">Tokens</label>
+                  </div>
+                  <div class="col col-auto">
+                    <input class="form-check-input" type="checkbox" id="switchType" onclick="corpusStatsModel()">
+                    <label class="form-check-label" for="checkCase">Files</label>
+                  </div>
+                </div>
+              </div>
+
+
+              <div id="corpusDescContent" class="container">
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+      </div>
+    </div>
+  </div>
+
+
+  <!-- metadata -->
+  <div class="modal fade" id="exampleModal3" tabindex="-1" aria-labelledby="exampleModalLabel3" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="mt-5">Metadata View</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="card card-body col">
+            <div class="col fade show" id="metadata" role="tabpanel" aria-labelledby="home-tab">
+              <div class="container">
+                <p id="metadatadiv" class="text-left">Metadata will display here. Please select a line in the concordance view.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+      </div>
+    </div>
+  </div>
+
+
+<!--MAIN CANVAS-->
+<div id="outerdiv">
+  <div class="border">
+
+    <a class="btn btn-secondary btn-xs d-block" data-bs-toggle="collapse" href="#collapseExampleconc" role="button" aria-expanded="true" aria-controls="collapseExampleconc">
+      Concordance Options
+    </a>
+    <div class="collapse show" id="collapseExampleconc">
+      <div class="card card-body">
+        <div class="form-check form-switch" style="margin-left: 10px;">
+          <div class="input-group row ">
+            <div class="btn-group col ">
+              <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle btn-danger p-2 btn-xs" type="button" id="dropdownMenu2" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                  Sort position 1
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenu2">
+                  <li><button class="dropdown-item" type="button" onclick="sort('filename')">Filename</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('keyword')">Keyword</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('left1')">Left 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('left2')">Left 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('left3')">Left 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('left4')">Left 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('left5')">Left 5</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('right1')">Right 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('right2')">Right 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('right3')">Right 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('right4')">Right 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort('right5')">Right 5</button></li>
+                </ul>
+              </div>
+              <div class="dropdown" id ="midBtn">
+                <button class="btn btn-secondary dropdown-toggle btn-shane2 p-2 btn-xs" type="button" id="dropdownMenu3" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                  Sort position 2
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenu3">
+                  <li><button class="dropdown-item" type="button" onclick="sort1('filename')">Filename</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('keyword')">Keyword</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('left1')">Left 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('left2')">Left 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('left3')">Left 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('left4')">Left 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('left5')">Left 5</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('right1')">Right 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('right2')">Right 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('right3')">Right 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('right4')">Right 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort1('right5')">Right 5</button></li>
+                </ul>
+              </div>
+              <div class="dropdown">
+
+                <button class="btn btn-secondary dropdown-toggle btn-shane3 p-2 btn-xs" type="button" id="dropdownMenu4" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                  Sort position 3
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenu4">
+                  <li><button class="dropdown-item" type="button" onclick="sort2('filename')">Filename</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('keyword')">Keyword</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('left1')">Left 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('left2')">Left 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('left3')">Left 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('left4')">Left 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('left5')">Left 5</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('right1')">Right 1</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('right2')">Right 2</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('right3')">Right 3</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('right4')">Right 4</button></li>
+                  <li><button class="dropdown-item" type="button" onclick="sort2('right5')">Right 5</button></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="btn-group col">
+              <button class="btn btn-secondary btn-xs " type="button" id="extbtn"  data-bs-display="static" onclick="clickExtract()" >
+                Show Extract
+              </button>
+              <button class="btn btn-secondary btn-xs" type="button" id="metadispbtn"  data-bs-display="static" onclick="clickMetadata()" >
+                Show Metadata
+              </button>
+            </div>
+
+            <div class="btn-group col">
+              <button class="btn btn-secondary btn-xs" type="button" id="deletebtn"  data-bs-display="static"  onclick="deleteLine()"  >
+                Delete Selected Lines
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="contentBox">
+    <div id="linesreturned"> </div>
+    <!-- <div class="col container panel panel-default" id="profile" role="tabpanel" aria-labelledby="profile-tab" >-->
+      <div class="border rounded panel-body panel-resizable-vert " id="concbox" style="width: 100%; height: 300px;">
+
+
+
+        <!--                            <div class="d-flex lazy " id="filename"  style="line-height:1.5em;padding-bottom:7px;padding-top:7px;margin-top: 30px;font-size:12px;flex-shrink: 0;left: 0;position: -webkit-sticky;position:-webkit-sticky;position: sticky;">-->
+          <!--                            </div>-->
+        <!--                            <div class="d-flex p-2" id="leftconc"  style="line-height:1.5em;padding:5px;margin-top: 30px;font-size:12px;resize:horizontal;">-->
+          <!--                            </div>-->
+
+        <!--                            <div class="d-flex p-2" id="keyworddisplay" style="line-height:1.5em;padding:5px;margin-top: 30px;font-size:12px;flex-shrink: 0;">-->
+          <!--                            </div>-->
+
+        <!--                            <div class="d-flex p-2 " id="rightconc" style="line-height:1.5em;padding:5px;margin-top: 30px;font-size:12px;flex-shrink: 0;">-->
+          <!--                            </div>-->
+      </div>
+      <!--   </div>-->
+
+
+
+
+    <div class="row">
+      <div class="draggable1 col container panel panel-default" style="clear:both" id="home" role="tabpanel" aria-labelledby="home-tab">
+
+        <div class="border rounded panel-body panel-resizable-horz">
+
+
+          <!--          <div class="card">-->
+            <!--            <h5 class="card-header">-->
+              <!--                <a class="collapsed d-block" data-toggle="collapse" href="#collapse-collapsed" aria-expanded="true" aria-controls="collapse-collapsed" id="heading-collapsed">-->
+                <!--                    Collapsible Group Item #1-->
+                <!--                </a>-->
+              <!--            </h5>-->
+            <!--            <div id="collapse-collapsed" class="collapse" aria-labelledby="heading-collapsed">-->
+              <!--                <div class="card card-body">-->
+                <!--                    sdfsdfsdads-->
+
+                <!--                </div>-->
+              <!--            </div>-->
+            <!--        </div>-->
+          <div class="border rounded row">
+
+            <a class="btn btn-secondary dropdown-toggle btn-xs d-block col " data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+              Mosaic Options
+            </a>
+            <!--                                    <div class="icon handle rounded col-xs ">-->
+
+
+            </div>
+            <div class="collapse" id="collapseExample">
+              <div class="card card-body">
+                <ul>
+
+                  <li> Click on Mosaic tiles to highlight the related lines in the concordance window.</li>
+
+                  <li> Shift+click on Mosaic tiles to delete the related lines from the concordance window.</li>
+
+                </ul>
+
+                <div class="form-check form-switch" style="margin-left: 10px;">
+                  <input class="form-check-input" type="checkbox" id="flexSwitchStopword" onclick="checkSwitch()">
+                  <label class="form-check-label" for="flexSwitchStopword">Remove Stopwords</label>
+                </div>
+                <div class="border rounded">
+                  <div id="slider-range" class="w-50 m-2 "></div>
+                  <input id="amount" class="w-100 " type="text" />
+                </div>
+              </div>
+            </div>
+            <div id="chart"></div>
+          </div>
+        </div>
+
+
+        <!--    <p class="lead">Search word and display concordance</p>-->
+
+        <div class="draggable2 col container panel panel-default" style="clear:both" id="contact" role="tabpanel" aria-labelledby="contact-tab" >
+          <div class="border rounded panel-body panel-resizable-horz1">
+
+            <div class="border rounded row">
+              <a class="btn btn-secondary dropdown-toggle btn-xs d-block" id="metabtn" data-bs-toggle="collapse" href="#collapseExamplemeta" role="button" aria-expanded="false" aria-controls="collapseExamplemeta">
+                <!--                                    <a class="btn btn-secondary dropdown-toggle btn-xs d-block col" id="metabtn" data-bs-toggle="collapse"  role="button" aria-expanded="false" aria-controls="collapseExamplemeta">-->
+                  Metafacet Help
+                </a>
+                <!--                                    <div class="icon handle rounded col-xs "></div>-->
+
+
+            </div>
+
+            <div class="collapse" id="collapseExamplemeta">
+              <div class="card card-body">
+                <ul>
+                  <li> Click once to select an attribute, click again to unselect it</li>
+
+                  <li> Click Remove Selected to delete concordance lines associated with attribute</li>
+
+                  <li> Shift+click on an attribute to select all others, click Remove Selected to delete all lines except those associated with the clicked attribute</li>
+
+                  <li> Use the dropdown to switch between attribute facets</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <div class="container-fluid row">
+                <div class=" col">
+                  <label for="metatextbox">Selected Attributes</label><textarea class="border rounded text-wrap w-100" id="metatextbox"  type="text"  style="font-size: 12px;overflow-y:scroll;resize: none; height: 30px" readonly></textarea>
+                </div>
+                <div class=" col">
+                  <label for="metatextbox1">Removed Attributes</label><textarea class="border rounded text-wrap w-100" id="metatextbox1"  type="text"  style="font-size: 12px;overflow-y:scroll;resize: none;height: 30px" readonly></textarea>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs m-1 " id="metafacetRemove" onclick="hide()">Remove Selected</button>
+              <div id="chart2"></div>
+              <div id="spinmeta"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+        <!-- ComFre: Comparative Frequency Visualization -->
+        <div class="draggable3 col container panel panel-default mt-2" style="clear:both" id="comfrePanel">
+          <div class="border rounded panel-body">
+            <div class="border rounded row">
+              <a class="btn btn-secondary btn-xs d-block col" data-bs-toggle="collapse" href="#collapseComfre" role="button" aria-expanded="true" aria-controls="collapseComfre">
+                ComFre: Comparative Frequency Visualization
+              </a>
+            </div>
+            <div class="collapse show" id="collapseComfre">
+              <div class="card card-body">
+                <!-- ComFre Controls -->
+                <div class="row mb-2">
+                  <div class="col-md-5">
+                    <label for="comfreSubcorpus1" class="form-label">Subcorpus 1</label>
+                    <select class="form-select" id="comfreSubcorpus1">
+                      <option value="">Select a subcorpus</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end justify-content-center">
+                    <button type="button" class="btn btn-primary" id="comfreDrawBtn" onclick="comfreDrawVis()">Draw</button>
+                  </div>
+                  <div class="col-md-5">
+                    <label for="comfreSubcorpus2" class="form-label">Subcorpus 2</label>
+                    <select class="form-select" id="comfreSubcorpus2">
+                      <option value="">Select a subcorpus</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-12">
+                    <label for="comfreSearchBox" class="form-label">Search words (comma-separated)</label>
+                    <input type="text" class="form-control" id="comfreSearchBox" placeholder="Search words separated by commas" />
+                  </div>
+                </div>
+                <!-- Sliders -->
+                <div id="comfre-sliders" style="width:100%;height:70px;"></div>
+                <!-- Visualization Area -->
+                <div id="comfre-container" style="width:100%;overflow-x:auto;overflow-y:auto;max-height:900px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        
+  <script type="text/javascript" src="js/config.js"></script>
+  <script type="text/javascript" src="js/w2ui.js"></script>
+  <script type="text/javascript" src="js/widgetconfig.js"></script>
+  <script type="text/javascript" src="js/main.js"></script>
+
+  <!-- Preserve D3 v3 before loading D3 v4 for ComFre -->
+  <script type="text/javascript">
+    // Save d3 v3 (with d3-selection-multi patches) in closure
+    (function() {
+      var savedD3v3 = window.d3;
+      // MUST clear window.d3 so d3 v4's UMD wrapper creates a FRESH object
+      // instead of extending the existing d3 v3 object in-place
+      window.d3 = undefined;
+      window._comfreRestoreD3 = function() {
+        window._d3v4 = window.d3;   // capture fresh d3 v4
+        window.d3 = savedD3v3;      // restore original d3 v3 as global
+      };
+    })();
+  </script>
+  <script src="https://d3js.org/d3.v4.min.js"></script>
+  <script type="text/javascript">
+    window._comfreRestoreD3();
+    delete window._comfreRestoreD3;
+  </script>
+
+  <!-- ComFre Visualization -->
+  <script type="text/javascript">
+  (function() {
+    var d4 = window._d3v4;
+
+    // ---- simpleSlider (ported inline, uses d4) ----
+    function simpleSlider(showaxis) {
+      var b = (typeof showaxis === 1) ? 1 : 0;
+      var width = 100, value = 0.5, event, x = 0, y = 0;
+
+      function slider(selection) {
+        var valueLine = selection.append("line")
+          .attr("x1", x).attr("x2", x + (width * value))
+          .attr("y1", y).attr("y2", y)
+          .style("stroke-linecap", "round").style("stroke-width", 6)
+          .style("stroke", function() { if (showaxis === 0) return "#ECECEC"; if (showaxis === 2) return "#ECECEC"; return "#51CB3F"; })
+          .style("visibility", function() { if (showaxis === 0) return "visible"; if (showaxis === 2) return "visible"; return "hidden"; });
+
+        var emptyLine = selection.append("line")
+          .attr("x1", x + (width * value)).attr("x2", x + width)
+          .attr("y1", y).attr("y2", y)
+          .style("stroke-linecap", "round").style("stroke-width", 6)
+          .style("stroke", function() { if (showaxis === 0) return cfColor(4); if (showaxis === 2) return cfColor(3); return "#ECECEC"; });
+
+        var drag = d4.drag().on("drag", function() {
+          var newX = d4.mouse(this)[0];
+          if (newX < x) newX = x;
+          else if (newX > x + width) newX = x + width;
+          value = (newX - x) / width;
+          valueCircle.attr("cx", newX);
+          valueLine.attr("x2", x + (width * value));
+          emptyLine.attr("x1", x + (width * value));
+          if (event) event();
+          d4.event.sourceEvent.stopPropagation();
+        });
+
+        var valueCircle = selection.append("circle")
+          .attr("cx", x + (width * value)).attr("cy", y).attr("r", 8)
+          .style("stroke", "black").style("fill", "white").style("stroke-width", 1.0)
+          .call(drag);
+      }
+
+      slider.x = function(v) { x = v; return slider; };
+      slider.y = function(v) { y = v; return slider; };
+      slider.value = function(v) { if (v !== undefined && v !== false) { value = v; return slider; } else { return value; } };
+      slider.width = function(v) { width = v; return slider; };
+      slider.event = function(v) { event = v; return slider; };
+      return slider;
+    }
+
+    // ---- ComFre state ----
+    var cfColor = d4.scaleOrdinal(d4.schemeCategory10);
+    var cf = {
+      TokensLeft: 0, TokensRight: 0,
+      maxRankLeft: 0, maxRankRight: 0,
+      myMap: new Map(),
+      margin: null, marginMid: null,
+      width: 0, height: 0, widthMid: 0, heightMid: 0,
+      x: null, y: null, xR: null, yR: null,
+      svg: null, svgM: null, svgR: null, svgSlider: null,
+      slider1: null, slider2: null, slider3: null, slider4: null,
+      title1: "", title2: ""
+    };
+
+    // ---- Populate ComFre subcorpus dropdowns from localStorage ----
+    function populateComfreDropdowns() {
+      var sel1 = document.getElementById("comfreSubcorpus1");
+      var sel2 = document.getElementById("comfreSubcorpus2");
+      if (!sel1 || !sel2) return;
+      // Preserve current selections before rebuilding
+      var prev1 = sel1.value;
+      var prev2 = sel2.value;
+      sel1.innerHTML = '<option value="">Select a subcorpus</option>';
+      sel2.innerHTML = '<option value="">Select a subcorpus</option>';
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key.indexOf("MODNLP_") === 0) {
+          var displayName = key.replace("MODNLP_", "");
+          var opt1 = document.createElement("option");
+          opt1.value = key;
+          opt1.textContent = displayName;
+          sel1.appendChild(opt1);
+          var opt2 = document.createElement("option");
+          opt2.value = key;
+          opt2.textContent = displayName;
+          sel2.appendChild(opt2);
+        }
+      }
+      // Restore previous selections
+      if (prev1) sel1.value = prev1;
+      if (prev2) sel2.value = prev2;
+    }
+
+    // ---- Fetch frequency list from server for a given XQuery ----
+    async function fetchFreqList(xqueryWhere) {
+      var apiBase = window.API_BASE_URL || 'https://genealogies.mvm.ed.ac.uk';
+      var corpus = document.getElementById("corpusSelect").value;
+      var url = apiBase + corpus + '/freqlist//?casesensitive=FALSE&maxlistsize=0&request=freqlist&skipfirst=0';
+      if (xqueryWhere && xqueryWhere.trim() !== '') {
+        var xq = escape(xqueryWhere.trim()).replaceAll("/", "%2F").replaceAll("@", "%40");
+        url += '&xquerywhere=' + xq;
+      }
+      console.log('[ComFre] Fetching freq list:', url);
+      var response = await fetch(url, { method: 'GET' });
+      var text = await response.text();
+      // Clean raw response like getFreqkList: strip dots, commas, percents
+      text = text.replaceAll('.', '').replaceAll(',', '').replaceAll('%', '');
+      // Parse the server response (rank<sep/>type<sep/>count) into CSV "Type,Frequency"
+      var lines = text.split("\n");
+      var csvRows = ["Type,Frequency"];
+      for (var i = 2; i < lines.length; i++) {
+        var parts = lines[i].split("<sep/>");
+        if (parts.length >= 3 && parts[1] && parts[2]) {
+          var typeStr = parts[1].trim();
+          var freqStr = parts[2].trim();
+          if (typeStr !== "" && freqStr !== "" && !/^\d+$/.test(typeStr)) {
+            csvRows.push(typeStr + "," + freqStr);
+          }
+        }
+      }
+      console.log('[ComFre] Parsed', csvRows.length - 1, 'words from response');
+      return csvRows.join("\n");
+    }
+
+    // ---- Setup SVG containers ----
+    function setupComfre() {
+      cf.margin = { top: 10, right: 45, bottom: 30, left: 45 };
+      cf.width = 350 - cf.margin.left - cf.margin.right;
+      cf.height = 800 - cf.margin.top - cf.margin.bottom;
+      cf.marginMid = { top: 10, right: 0, bottom: 30, left: 0 };
+      cf.widthMid = 350 - cf.marginMid.left - cf.marginMid.right;
+      cf.heightMid = 800 - cf.marginMid.top - cf.marginMid.bottom;
+
+      cf.x = d4.scaleLog().range([cf.width, 0]);
+      cf.y = d4.scaleLog().range([0, cf.height]);
+      cf.xR = d4.scaleLog().range([0, cf.width]);
+      cf.yR = d4.scaleLog().range([0, cf.height]);
+
+      // Clear previous
+      d4.select("#comfre-sliders").selectAll("*").remove();
+      d4.select("#comfre-container").selectAll("*").remove();
+
+      cf.svgSlider = d4.select("#comfre-sliders").append("svg")
+        .attr("width", 1050).attr("height", 60);
+      cf.slider1 = simpleSlider(0);
+      cf.slider2 = simpleSlider(1);
+      cf.slider3 = simpleSlider(2);
+      cf.slider4 = simpleSlider(1);
+
+      cf.svg = d4.select("#comfre-container").append("svg")
+        .attr("width", cf.width + cf.margin.left + cf.margin.right)
+        .attr("height", cf.height + cf.margin.top + cf.margin.bottom)
+        .append("g").attr("transform", "translate(" + cf.margin.left + "," + cf.margin.top + ")");
+
+      cf.svgM = d4.select("#comfre-container").append("svg")
+        .attr("width", cf.widthMid + cf.marginMid.left + cf.marginMid.right)
+        .attr("height", cf.height + cf.marginMid.top + cf.marginMid.bottom)
+        .append("g").attr("transform", "translate(" + cf.marginMid.left + "," + cf.marginMid.top + ")");
+
+      cf.svgR = d4.select("#comfre-container").append("svg")
+        .attr("width", cf.width + cf.margin.left + cf.margin.right)
+        .attr("height", cf.height + cf.margin.top + cf.margin.bottom)
+        .append("g").attr("transform", "translate(" + cf.margin.left + "," + cf.margin.top + ")");
+    }
+
+    // ---- Main drawing function (ported from ComFre.html DrawVis) ----
+    function DrawVis(data, dataRight) {
+      var svg = cf.svg, svgM = cf.svgM, svgR = cf.svgR;
+      var x = cf.x, y = cf.y, xR = cf.xR, yR = cf.yR;
+      var width = cf.width, height = cf.height;
+
+      // Titles
+      svg.append("text").attr("x", width / 2).attr("y", 5)
+        .attr("text-anchor", "middle").style("font-size", "14px").style("text-decoration", "underline")
+        .text(cf.title1);
+      svgR.append("text").attr("x", width / 2).attr("y", 5)
+        .attr("text-anchor", "middle").style("font-size", "14px").style("text-decoration", "underline")
+        .text(cf.title2);
+
+      // Domains
+      x.domain(d4.extent(data, function(d) { return d.Frequency; })).nice();
+      xR.domain(d4.extent(dataRight, function(d) { return d.Frequency; })).nice();
+      y.domain(d4.extent(data, function(d) { return d.Type; }));
+      yR.domain(d4.extent(dataRight, function(d) { return d.Type; }));
+
+      // Axes
+      var xAxis = d4.axisBottom(x).tickFormat(d4.format(".1s"));
+      var yAxis = d4.axisRight(y).tickFormat(d4.format(".1s"));
+      var yAxisR = d4.axisLeft(yR).tickFormat(d4.format(".1s"));
+      var xAxisR = d4.axisBottom(xR).tickFormat(d4.format(".1s"));
+
+      // Left chart axes
+      svg.append("g").attr("class", "x axis").attr("transform", "translate(0," + height + ")")
+        .call(xAxis).append("text").attr("class", "label").attr("x", width).attr("y", -6)
+        .style("text-anchor", "end").text("Word Count");
+      var y_axis = svg.append("g").attr("class", "y axis")
+        .attr("transform", "translate(" + width + ",0)").call(yAxis);
+      y_axis.append("text").attr("class", "label").attr("transform", "rotate(-90)")
+        .attr("y", -12).attr("dy", ".71em").style("text-anchor", "end").text("Word Rank");
+
+      // Left distribution line
+      var lineFunction = d4.line()
+        .x(function(d) { return x(d.Frequency); })
+        .y(function(d) { return y(d.Type); })
+        .curve(d4.curveCatmullRom.alpha(0.5));
+      var leftLine = svg.append("path").attr("d", lineFunction(data))
+        .attr("stroke", cfColor(4)).attr("stroke-width", 2).attr("fill", "none");
+
+      var valueline = d4.line().x(function(d) { return d.x; }).y(function(d) { return d.y; });
+
+      // Compute rank differences
+      var ii = 0;
+      data.forEach(function(d) {
+        var rel = cf.myMap.get(d.Word);
+        if (typeof rel === 'undefined') { d.Frequency1 = 0; d.Rank = cf.maxRankRight; }
+        else { d.Frequency1 = rel[0]; d.Rank = rel[1]; }
+        d.diff = (y(d.Type) > yR(d.Rank)) ? y(d.Type) - yR(d.Rank) : yR(d.Rank) - y(d.Type);
+        ii++; d.order = ii;
+      });
+      data = data.filter(function(d) { return !isNaN(d.Frequency); });
+      dataRight = dataRight.filter(function(d) { return !isNaN(d.Frequency); });
+      data = data.sort(function(a, b) { return d4.descending(a.diff, b.diff); });
+
+      var max = d4.max(data, function(d) { return Math.abs(d.diff); });
+      console.log('[ComFre] Max rank diff (px):', max, '| Data size:', data.length);
+      if (data.length > 0) {
+        console.log('[ComFre] Top 5 diffs:', data.slice(0, 5).map(function(d) {
+          return d.Word + ': leftRank=' + d.Type + ' rightRank=' + d.Rank + ' diff=' + d.diff.toFixed(1);
+        }));
+      }
+
+      // Connecting lines (middle panel)
+      var lines = svgM.selectAll(".line").data(data).enter().append("g")
+        .attr("class", "lines").style("visibility", "hidden");
+
+      var paths = lines.append("path").attr("class", "line")
+        .attr("d", function(d) { return valueline([{x: 75, y: y(d.Type)}, {x: 273, y: yR(d.Rank)}]); })
+        .attr("stroke-width", 2.2)
+        .attr("stroke", function(d) { return (y(d.Type) >= yR(d.Rank)) ? cfColor(3) : cfColor(4); })
+        .attr("pointer-events", "visibleStroke")
+        .append("svg:title")
+        .text(function(d) {
+          return "Freq A: " + Math.round(1000000 * (d.Frequency / (cf.TokensLeft * 1.0))) / 10000 +
+            "%    Freq B: " + Math.round(1000000 * (d.Frequency1 / (cf.TokensRight * 1.0))) / 10000 +
+            "%    \"" + d.Word + "\"";
+        });
+
+      lines.append("text")
+        .attr("y", function(d) { return (y(d.Type) >= yR(d.Rank)) ? yR(d.Rank) : y(d.Type); })
+        .attr("x", function(d) { return (y(d.Type) >= yR(d.Rank)) ? 278 : 0; })
+        .text(function(d) { return d.Word; })
+        .attr("font-family", "sans-serif").attr("font-size", "10px").attr("fill", "black");
+
+      // Separate blue and orange lines
+      var blueLines = lines.filter(function(d) { return y(d.Type) < yR(d.Rank); });
+      var orangeLines = lines.filter(function(d) { return y(d.Type) >= yR(d.Rank); });
+
+      // Search box
+      d4.select("#comfreSearchBox").on("input", function() {
+        var words = document.getElementById("comfreSearchBox").value;
+        var wordsList = words.split(",");
+        var regx = "";
+        for (var j = 0; j < wordsList.length; j++) {
+          if (j === 0) regx += "(^|\\W)" + wordsList[j] + "\\w*";
+          else regx += "|" + "(^|\\W)" + wordsList[j] + "\\w*";
+        }
+        var patt = new RegExp(regx, "i");
+        blueLines.filter(function(d) { return !patt.test(d.Word); }).style("visibility", "hidden");
+        blueLines.filter(function(d) { return patt.test(d.Word); }).style("visibility", "visible");
+        orangeLines.filter(function(d) { return !patt.test(d.Word); }).style("visibility", "hidden");
+        orangeLines.filter(function(d) { return patt.test(d.Word); }).style("visibility", "visible");
+      });
+
+      // Slider events — blue range
+      cf.slider1.width(434).x(308).y(10).value(0.92).event(function() {
+        blueLines.filter(function(d) { return (Math.abs(d.diff) < max * cf.slider1.value()) || (Math.abs(d.diff) > max * cf.slider2.value()); }).style("visibility", "hidden");
+        blueLines.filter(function(d) { return (Math.abs(d.diff) >= max * cf.slider1.value()) && (Math.abs(d.diff) <= max * cf.slider2.value()); }).style("visibility", "visible");
+      });
+      cf.slider2.width(434).x(308).y(10).value(1.0).event(function() {
+        blueLines.filter(function(d) { return (Math.abs(d.diff) < max * cf.slider1.value()) || (Math.abs(d.diff) > max * cf.slider2.value()); }).style("visibility", "hidden");
+        blueLines.filter(function(d) { return (Math.abs(d.diff) >= max * cf.slider1.value()) && (Math.abs(d.diff) <= max * cf.slider2.value()); }).style("visibility", "visible");
+      });
+
+      // Slider events — orange range
+      cf.slider3.width(434).x(308).y(40).value(0.92).event(function() {
+        orangeLines.filter(function(d) { return (Math.abs(d.diff) < max * cf.slider3.value()) || (Math.abs(d.diff) > max * cf.slider4.value()); }).style("visibility", "hidden");
+        orangeLines.filter(function(d) { return (Math.abs(d.diff) >= max * cf.slider3.value()) && (Math.abs(d.diff) <= max * cf.slider4.value()); }).style("visibility", "visible");
+      });
+      cf.slider4.width(434).x(308).y(40).value(1.0).event(function() {
+        orangeLines.filter(function(d) { return (Math.abs(d.diff) < max * cf.slider3.value()) || (Math.abs(d.diff) > max * cf.slider4.value()); }).style("visibility", "hidden");
+        orangeLines.filter(function(d) { return (Math.abs(d.diff) >= max * cf.slider3.value()) && (Math.abs(d.diff) <= max * cf.slider4.value()); }).style("visibility", "visible");
+      });
+
+      cf.svgSlider.call(cf.slider1);
+      cf.svgSlider.call(cf.slider2);
+      cf.svgSlider.call(cf.slider3);
+      cf.svgSlider.call(cf.slider4);
+
+      // Initial filter
+      blueLines.filter(function(d) { return (Math.abs(d.diff) < max * cf.slider1.value()) || (Math.abs(d.diff) > max * cf.slider2.value()); }).style("visibility", "hidden");
+      blueLines.filter(function(d) { return (Math.abs(d.diff) >= max * cf.slider1.value()) && (Math.abs(d.diff) <= max * cf.slider2.value()); }).style("visibility", "visible");
+
+      // Right chart
+      svgR.append("g").attr("class", "x axis").attr("transform", "translate(0," + height + ")")
+        .call(xAxisR).append("text").attr("class", "label").attr("x", width - 2).attr("y", -6)
+        .style("text-anchor", "end").text("Word Count");
+      var yR_axis = svgR.append("g").attr("class", "y axis").call(yAxisR);
+      yR_axis.append("text").attr("class", "label").attr("transform", "rotate(-90)")
+        .attr("y", 6).attr("dy", ".71em").style("text-anchor", "end").text("Word Rank");
+
+      // Right distribution line
+      var lineFunctionR = d4.line()
+        .x(function(d) { return xR(d.Frequency); })
+        .y(function(d) { return yR(d.Type); })
+        .curve(d4.curveCatmullRom.alpha(0.5));
+      svgR.append("path").attr("d", lineFunctionR(dataRight))
+        .attr("stroke", cfColor(3)).attr("stroke-width", 2).attr("fill", "none");
+    }
+
+    // ---- Main entry: triggered by Draw button ----
+    window.comfreDrawVis = async function() {
+      var key1 = document.getElementById("comfreSubcorpus1").value;
+      var key2 = document.getElementById("comfreSubcorpus2").value;
+      if (!key1 || !key2) { alert("Please select both subcorpora."); return; }
+      if (key1 === key2) { alert("Please select two different subcorpora."); return; }
+
+      // Resolve XQuery from localStorage
+      var query1 = localStorage.getItem(key1);
+      var query2 = localStorage.getItem(key2);
+      if (!query1 || !query2) { alert("Could not find subcorpus query in localStorage."); return; }
+      query1 = query1.replaceAll("%27", "'").replaceAll("%20", " ").replaceAll("%2E", ".").replaceAll("%5F", "_");
+      query2 = query2.replaceAll("%27", "'").replaceAll("%20", " ").replaceAll("%2E", ".").replaceAll("%5F", "_");
+
+      // Show loading
+      document.getElementById("comfre-container").innerHTML =
+        '<div class="d-flex justify-content-center m-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><span class="ms-2">Fetching frequency lists...</span></div>';
+      document.getElementById("comfre-sliders").innerHTML = '';
+      document.getElementById("comfreSearchBox").value = '';
+
+      try {
+        var csv1 = await fetchFreqList(query1);
+        var csv2 = await fetchFreqList(query2);
+
+        // Reset state
+        cf.TokensLeft = 0; cf.TokensRight = 0;
+        cf.maxRankLeft = 0; cf.maxRankRight = 0;
+        cf.myMap = new Map();
+        cf.title1 = key1.replace("MODNLP_", "");
+        cf.title2 = key2.replace("MODNLP_", "");
+
+        // Parse CSV data
+        var dataLeft = d4.csvParse(csv1);
+        var dataRight = d4.csvParse(csv2);
+
+        dataLeft.forEach(function(d) {
+          cf.maxRankLeft++;
+          d.Frequency = +d.Frequency;
+          if (!isNaN(d.Frequency)) cf.TokensLeft += d.Frequency;
+          d.Word = d.Type;
+          d.Type = cf.maxRankLeft;
+        });
+        dataRight.forEach(function(d) {
+          cf.maxRankRight++;
+          d.Frequency = +d.Frequency;
+          if (!isNaN(d.Frequency)) cf.TokensRight += d.Frequency;
+          d.Word = d.Type;
+          d.Type = cf.maxRankRight;
+          cf.myMap.set(d.Word, [d.Frequency, d.Type]);
+        });
+
+        // Diagnostic: check if both datasets are identical
+        var sameCount = 0;
+        var checkLen = Math.min(dataLeft.length, dataRight.length, 20);
+        for (var ci = 0; ci < checkLen; ci++) {
+          if (dataLeft[ci].Word === dataRight[ci].Word) sameCount++;
+        }
+        console.log('[ComFre] Left words:', cf.maxRankLeft, '| Right words:', cf.maxRankRight);
+        console.log('[ComFre] Left tokens:', cf.TokensLeft, '| Right tokens:', cf.TokensRight);
+        console.log('[ComFre] First 20 words match:', sameCount + '/' + checkLen);
+        if (sameCount === checkLen && cf.maxRankLeft === cf.maxRankRight) {
+          console.warn('[ComFre] WARNING: Both datasets appear identical! The xquerywhere parameter may not be filtering correctly.');
+        }
+
+        setupComfre();
+        DrawVis(dataLeft, dataRight);
+      } catch (e) {
+        console.error("ComFre error:", e);
+        document.getElementById("comfre-container").innerHTML =
+          '<div class="alert alert-danger m-3">Error: ' + e.message + '</div>';
+      }
+    };
+
+    // ---- Populate dropdowns on load and periodically ----
+    function init() { populateComfreDropdowns(); }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+    // Re-populate whenever localStorage may have changed
+    setInterval(populateComfreDropdowns, 3000);
+  })();
+  </script>
+</body>
+</html>
+
